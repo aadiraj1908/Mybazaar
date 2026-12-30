@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyBazaar</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #f2f2f2; }
+  header {
+    background: #0f766e; color: white; padding: 12px 16px;
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    position: sticky; top: 0;
+  }
+  header input { flex: 1; min-width: 150px; padding: 10px; border: none; border-radius: 4px; }
+  .grid {
+    display: grid; gap: 16px; padding: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+  .card, .cart { background: white; border-radius: 8px; padding: 16px; text-align: center; }
+  .icon { font-size: 60px; }
+  .price { font-weight: bold; margin: 8px 0; }
+  button {
+    background: #f59e0b; border: none; padding: 8px 14px;
+    border-radius: 4px; cursor: pointer;
+  }
+  .cart { margin: 16px; text-align: left; }
+  .cart li { list-style: none; display: flex; justify-content: space-between; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h2>MyBazaar</h2>
+  <input id="search" type="text" placeholder="Search products...">
+  <a href="#cart" style="color:white">🛒 Cart (<span id="count">0</span>)</a>
+</header>
+
+<div class="grid" id="products"></div>
+
+<div class="cart" id="cart">
+  <h3>Your Cart</h3>
+  <ul id="items"></ul>
+  <p class="price">Total: ₹<span id="total">0</span></p>
+</div>
+
+<script>
+  // Change these to add your own products
+  const products = [
+    { name: "Mobile",     price: 12999, icon: "📱" },
+    { name: "Laptop",     price: 45999, icon: "💻" },
+    { name: "Headphones", price: 1499,  icon: "🎧" },
+    { name: "Watch",      price: 2199,  icon: "⌚" },
+    { name: "Shoes",      price: 999,   icon: "👟" },
+    { name: "Book",       price: 299,   icon: "📘" }
+  ];
+  let cart = [];
+
+  function showProducts(text) {
+    const box = document.getElementById("products");
+    box.innerHTML = "";
+    products.forEach(function (p, i) {
+      if (p.name.toLowerCase().includes(text.toLowerCase())) {
+        box.innerHTML += `
+          <div class="card">
+            <div class="icon">${p.icon}</div>
+            <h3>${p.name}</h3>
+            <p class="price">₹${p.price}</p>
+            <button onclick="addToCart(${i})">Add to Cart</button>
+          </div>`;
+      }
+    });
+  }
+
+  function addToCart(i) {
+    cart.push(products[i]);
+    showCart();
+  }
+
+  function removeItem(i) {
+    cart.splice(i, 1);
+    showCart();
+  }
+
+  function showCart() {
+    let html = "", total = 0;
+    cart.forEach(function (p, i) {
+      total += p.price;
+      html += `<li>${p.name} - ₹${p.price} <button onclick="removeItem(${i})">Remove</button></li>`;
+    });
+    document.getElementById("items").innerHTML = html;
+    document.getElementById("total").textContent = total;
+    document.getElementById("count").textContent = cart.length;
+  }
+
+  document.getElementById("search").addEventListener("input", function (e) {
+    showProducts(e.target.value);
+  });
+
+  showProducts("");
+</script>
+</body>
+</html>
